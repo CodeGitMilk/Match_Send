@@ -1,0 +1,63 @@
+#!/usr/bin/perl
+
+use strict;
+use warnings;
+use Expect;
+
+print "What Tags do you want to use?";
+my $tags = <STDIN>;
+chomp($tags);
+
+my $HOSTNAME = 'hostname';
+chomp($HOSTNAME);
+
+my $exp = Expect->new;
+$exp->spawn("sudo landscape-config --computer-title \"$HOSTNAME\" --account-name standalone --url https://landscapeserver.company.com/message-system --ping-url http://landscapeserver.company.com/ping");
+
+$exp->expect(10, 'Start Landscape client on boot? [Y/n]:');
+if ($exp->match() =~ /Start Landscape client on boot/) {
+    $exp->send("y");
+}
+
+$exp->expect(10, 'Account registration key:');
+if ($exp->match() =~ /Account registration key:/) {
+    $exp->send("\r");
+}
+
+$exp->expect(10, 'HTTP proxy URL:');
+if ($exp->match() =~ /HTTP proxy URL:/) {
+    $exp->send("\r");
+}
+
+$exp->expect(10, 'HTTPS proxy URL:');
+if ($exp->match() =~ /HTTPS proxy URL:/) {
+    $exp->send("\r");
+}
+
+$exp->expect(10, 'Enable script execution? [y/N]:');
+if ($exp->match() =~ /Enable script execution/) {
+    $exp->send("y");
+}
+
+$exp->expect(10, 'Script users:');
+if ($exp->match() =~ /Script users:/) {
+    $exp->send("ALL");
+}
+
+$exp->expect(10, 'Access group:');
+if ($exp->match() =~ /Access group:/) {
+    $exp->send("\r");
+}
+
+$exp->expect(10, 'Tags:');
+if ($exp->match() =~ /Tags:/) {
+    $exp->send("$tags");
+}
+
+$exp->expect(10, 'Request a new registration for this computer now? [Y/n]:');
+if ($exp->match() =~ /Request a new registration for this computer now/) {
+    $exp->send("y");
+}
+
+
+$exp->interact;
